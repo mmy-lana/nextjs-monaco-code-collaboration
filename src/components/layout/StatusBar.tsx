@@ -102,7 +102,7 @@ function StatusBarComponent({
         type="button"
         data-testid="status-problems"
         onClick={onTogglePanel}
-        className="flex items-center gap-1 text-[11px] hover:underline"
+        className="flex min-h-6 items-center gap-1 text-[11px] hover:underline"
         aria-label={`${problemsCount} problems`}
       >
         {problemsCount > 0 ? <Bell size={12} aria-hidden="true" /> : null}⊗ {problemsCount} ⚠ 0
@@ -115,7 +115,7 @@ function StatusBarComponent({
           data-state={connectionState}
           data-transport={transportMode}
           onClick={onOpenCollaboration}
-          className="flex items-center gap-1 text-[11px] hover:underline"
+          className="flex min-h-6 items-center gap-1 text-[11px] hover:underline"
         >
           {connected || localMesh ? (
             <Radio size={12} aria-hidden="true" />
@@ -133,7 +133,7 @@ function StatusBarComponent({
           data-testid={`status-item-${item.id}`}
           onClick={item.onClick}
           title={item.tooltip ?? item.label}
-          className="truncate text-[11px] hover:underline"
+          className="min-h-6 truncate text-[11px] hover:underline"
         >
           {item.label}
         </button>

@@ -133,6 +133,9 @@ export function VSCodeShell(props: VSCodeShellProps) {
       className="relative flex min-h-0 w-full flex-col overflow-hidden"
       style={{ height: 'calc(var(--vh, 1vh) * 100)' }}
     >
+      {/* Top-level page heading for assistive technology; visually hidden. */}
+      <h1 className="visually-hidden">Real-Time Code Collaboration Editor</h1>
+
       <div className="flex min-h-0 flex-1">
         {!isMobile ? <ActivityBar activeTab={activityTab} onSelect={onActivityTabChange} isMobile={false} peerCount={peerCount} /> : null}
 

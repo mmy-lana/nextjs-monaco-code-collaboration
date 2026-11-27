@@ -12,8 +12,8 @@ export type ActionButtonSize = 'sm' | 'md' | 'lg';
  * touch-target rule from the breakpoint matrix.
  */
 const SIZE_CLASSES: Record<ActionButtonSize, string> = {
-  sm: 'h-6 min-w-6 px-1.5 text-[11px]',
-  md: 'h-7 min-w-7 px-2 text-xs',
+  sm: 'h-6 min-h-6 min-w-6 px-1.5 text-[11px] sm:min-h-11 sm:min-w-11',
+  md: 'h-7 min-h-7 min-w-7 px-2 text-xs sm:min-h-11 sm:min-w-11',
   lg: 'h-9 min-h-11 min-w-11 px-3 text-sm',
 };
 

@@ -923,6 +923,7 @@ const logOutput = useCallback((line: string) => {
 
   return (
     <>
+      <h1 className="sr-only">LAN Code Collaboration Editor</h1>
       <VSCodeShell
         activityTab={activityTab}
         onActivityTabChange={(tab) => {

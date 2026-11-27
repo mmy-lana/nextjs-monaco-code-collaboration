@@ -59,7 +59,7 @@ function BreadcrumbBarComponent({
                   type="button"
                   data-testid={`breadcrumb-segment-${index}`}
                   onClick={() => onNavigate(pathForIndex[index])}
-                  className="flex items-center gap-1 rounded-sm px-1 py-0.5 hover:bg-vscode-list-hover hover:text-vscode-active-fg"
+                  className="flex min-h-6 items-center gap-1 rounded-sm px-1 py-0.5 hover:bg-vscode-list-hover hover:text-vscode-active-fg"
                 >
                   <Folder size={12} aria-hidden="true" />
                   {segment}
@@ -73,7 +73,7 @@ function BreadcrumbBarComponent({
                     if (isLast && onSelectSibling) onSelectSibling(segment);
                     else onNavigate?.(pathForIndex[index]);
                   }}
-                  className={`flex items-center gap-1 rounded-sm px-1 py-0.5 hover:bg-vscode-list-hover hover:text-vscode-active-fg ${
+                  className={`flex min-h-6 items-center gap-1 rounded-sm px-1 py-0.5 hover:bg-vscode-list-hover hover:text-vscode-active-fg ${
                     isLast ? 'font-medium text-vscode-fg' : ''
                   }`}
                 >

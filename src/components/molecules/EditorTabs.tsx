@@ -197,7 +197,7 @@ export function EditorTabs({
                     event.stopPropagation();
                     onClose(tab.fileId);
                   }}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm text-vscode-description-fg hover:bg-vscode-button-hover hover:text-vscode-active-fg md:h-5 md:w-5"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm text-vscode-description-fg hover:bg-vscode-button-hover hover:text-vscode-active-fg md:h-6 md:w-6"
                 >
                   <X size={12} aria-hidden="true" />
                 </button>

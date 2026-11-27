@@ -56,7 +56,7 @@
   --statusbar-height: 24px;
   --statusbar-height-mobile: 28px;
   --tab-height: 35px;
-  --breadcrumb-height: 22px;
+  --breadcrumb-height: 24px;
   --panel-tab-height: 35px;
   --sidebar-min-width: 200px;
   --sidebar-max-width: 500px;
@@ -222,6 +222,20 @@
 .scrollbar-thin::-webkit-scrollbar {
   height: 4px;
   width: 4px;
+}
+
+/* Visually hidden but exposed to assistive technology (e.g. the page's h1). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ────────────────────────────────────────────────────────────────────────────

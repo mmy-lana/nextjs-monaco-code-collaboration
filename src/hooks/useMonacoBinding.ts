@@ -9,7 +9,7 @@ import type {
   ISelection,
 } from 'monaco-editor';
 import type { WebrtcProvider } from 'y-webrtc';
-import { getFileText } from '@/services/yjsProvider';
+import { FILES_MAP_KEY, getFileText } from '@/services/yjsProvider';
 import {
   colorFromSeed,
   hashString,
@@ -190,6 +190,14 @@ export function useMonacoBinding({
   localChangeRef.current = onLocalChange;
   const remoteChangeRef = useRef(onRemoteChange);
   remoteChangeRef.current = onRemoteChange;
+  /*
+   * `initialContent` is read through a ref for the same reason as the
+   * callbacks: it is an input to the one-time reconciliation only, and the
+   * host updates it on every local keystroke. Binding it per render would
+   * restart the effect (and re-run the reconciliation) on every keystroke.
+   */
+  const initialContentRef = useRef(initialContent);
+  initialContentRef.current = initialContent;
 
   const clearRemoteDecorations = useCallback(() => {
     if (!editor) return;
@@ -207,7 +215,7 @@ export function useMonacoBinding({
 
     // One `Y.Text` per file inside the shared `files` map: peers editing
     // different files never contend on the same CRDT node.
-    const yText = getFileText(doc, fileId);
+    let yText = getFileText(doc, fileId);
     const disposables: IDisposable[] = [];
 
     /*
@@ -265,8 +273,8 @@ export function useMonacoBinding({
 
     if (yText.length === 0 && modelText.length > 0) {
       doc.transact(() => yText.insert(0, modelText), MONACO_ORIGIN);
-    } else if (yText.length === 0 && initialContent.length > 0) {
-      doc.transact(() => yText.insert(0, initialContent), MONACO_ORIGIN);
+    } else if (yText.length === 0 && initialContentRef.current.length > 0) {
+      doc.transact(() => yText.insert(0, initialContentRef.current), MONACO_ORIGIN);
     } else if (modelText !== yText.toString()) {
       isApplyingRemoteRef.current = true;
       try {
@@ -357,6 +365,82 @@ export function useMonacoBinding({
 
     yText.observe(handleYTextChange);
     disposables.push({ dispose: () => yText.unobserve(handleYTextChange) });
+
+    /*
+     * Re-point the binding when the `files` registry replaces this file's
+     * `Y.Text` — the losing side of a concurrent first-join adoption. Y.Map
+     * keeps only the winner and empties the loser before any observer runs
+     * (the replaced object's content is unrecoverable from the change event),
+     * so the editor model is the surviving copy of this side's content.
+     *
+     * The recovery keeps the invariant the Monaco -> Yjs listener depends on —
+     * the model mirrors the bound `Y.Text` exactly — at every step:
+     *  1. the model follows the shared winner first (CRDT-wins replay);
+     *  2. the loser's unique edits ride back in as a *local* edit at the
+     *     divergence offset, through the same listener, so they land in the
+     *     CRDT at the one position consistent with what the user saw.
+     * Concurrent adoption shares the seeded base, so a longest-common-prefix
+     * tail rule preserves each side's unique edits without duplicating the
+     * seed.
+     */
+    const files = doc.getMap<Y.Text>(FILES_MAP_KEY);
+    const handleRegistryChange = (event: Y.YMapEvent<Y.Text>): void => {
+      if (!event.changes.keys.has(fileId)) return;
+      const next = getFileText(doc, fileId);
+      if (next === yText) return;
+
+      const orphanText = model.getValue();
+      const winnerText = next.toString();
+
+      yText.unobserve(handleYTextChange);
+      yText = next;
+      yText.observe(handleYTextChange);
+
+      if (model.getValue() !== yText.toString()) {
+        isApplyingRemoteRef.current = true;
+        try {
+          editor.executeEdits(REMOTE_ORIGIN, [
+            {
+              range: model.getFullModelRange(),
+              text: yText.toString(),
+              forceMoveMarkers: true,
+            },
+          ]);
+        } finally {
+          isApplyingRemoteRef.current = false;
+        }
+      }
+
+      if (orphanText.length > 0 && !winnerText.includes(orphanText)) {
+        let shared = 0;
+        while (
+          shared < orphanText.length &&
+          shared < winnerText.length &&
+          orphanText[shared] === winnerText[shared]
+        ) {
+          shared += 1;
+        }
+        const uniqueTail = orphanText.slice(shared);
+        if (uniqueTail.length > 0) {
+          const position = model.getPositionAt(Math.min(shared, model.getValue().length));
+          editor.executeEdits(null, [
+            {
+              range: {
+                startLineNumber: position.lineNumber,
+                startColumn: position.column,
+                endLineNumber: position.lineNumber,
+                endColumn: position.column,
+              },
+              text: uniqueTail,
+              forceMoveMarkers: true,
+            },
+          ]);
+        }
+      }
+      scheduleMirror();
+    };
+    files.observe(handleRegistryChange);
+    disposables.push({ dispose: () => files.unobserve(handleRegistryChange) });
 
     // ── remote cursors and selections ─────────────────────────────────────────
     const applyRemoteDecorations = (): void => {
@@ -523,5 +607,5 @@ export function useMonacoBinding({
       for (const disposable of disposables) disposable.dispose();
       clearRemoteDecorations();
     };
-  }, [clearRemoteDecorations, doc, editor, fileId, initialContent, provider]);
+  }, [clearRemoteDecorations, doc, editor, fileId, provider]);
 }

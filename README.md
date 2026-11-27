@@ -101,7 +101,7 @@ To maintain air-gapped LAN support. External CDN scripts fail in offline environ
 ## How to Use
 
 ### Prerequisites
-- Node.js (v18.18 or higher recommended)
+- Node.js (v20.9.0 or higher)
 - `pnpm` (strictly required)
 
 ### Local Development Setup
