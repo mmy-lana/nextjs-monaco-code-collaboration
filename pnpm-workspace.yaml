@@ -1,13 +1,14 @@
 # pnpm 11 keeps its own settings here (not in .npmrc).
 # - allowBuilds: esbuild ships a platform binary and needs its install script.
-# - storeDir: matches where this machine already linked node_modules from.
 # - overrides: monaco-editor@0.57.0 pins dompurify@3.4.15 exactly, which
 #   carries critical/high advisories; force the patched 3.4.17.
 # - verifyDepsBeforeRun: left off; all specs are exact pins resolved through
 #   the lockfile, so pre-run re-verification only adds overhead here.
+# No storeDir here on purpose: a committed absolute store path is
+# machine-specific and breaks CI. Set it per machine in a local (git-ignored)
+# .npmrc instead.
 allowBuilds:
   esbuild: true
-storeDir: /Users/hikari/Library/pnpm/store/v11
 overrides:
   dompurify: 3.4.17
 verifyDepsBeforeRun: false
